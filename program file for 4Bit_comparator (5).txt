@@ -1,0 +1,75 @@
+Design code
+
+module comparator_4bit (
+    input  wire [3:0] a,
+    input  wire [3:0] b,
+    output wire       a_gt,
+    output wire       a_lt,
+    output wire       a_eq
+);
+
+    wire [3:0] x; 
+
+    assign x = ~(a ^ b);
+
+    
+    assign a_eq = x[3] & x[2] & x[1] & x[0];
+
+    
+    assign a_gt = (a[3] & ~b[3]) |
+                  (x[3] & a[2] & ~b[2]) |
+                  (x[3] & x[2] & a[1] & ~b[1]) |
+                  (x[3] & x[2] & x[1] & a[0] & ~b[0]);
+
+    
+    assign a_lt = ~(a_gt | a_eq);
+
+endmodule
+
+
+Test bench
+
+`timescale 1ns/1ps
+
+module tb_comparator_4bit;
+
+    reg  [3:0] a;
+    reg  [3:0] b;
+    wire       a_gt;
+    wire       a_lt;
+    wire       a_eq;
+
+   
+    comparator_4bit uut (
+        .a(a),
+        .b(b),
+        .a_gt(a_gt),
+        .a_lt(a_lt),
+        .a_eq(a_eq)
+    );
+
+    initial begin
+        $display("Time |   a   |   b   | a_gt | a_lt | a_eq");
+        $display("-----+-------+-------+------+------+-----");
+        $monitor("%4t | %b | %b |  %b   |  %b   |  %b",
+                 $time, a, b, a_gt, a_lt, a_eq);
+
+       
+        a = 4'b0010; b = 4'b1000; #10;
+
+    
+        a = 4'b0101; b = 4'b0101; #10;
+
+        
+        a = 4'b1010; b = 4'b0000; #10;
+
+        
+        a = 4'b0111; b = 4'b1000; #10;
+
+       
+        a = 4'b1111; b = 4'b1111; #10;
+
+        $finish;
+    end
+
+endmodule
